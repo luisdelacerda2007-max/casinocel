@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Audit-Chip v31 - Mobile</title>
+<style>
+:root { --gold: #d4af37; --blue: #007aff; --purple: #af52de; --red: #ff3b30; --green: #34c759; --bg: #000; --card: #1c1c1e; }
+body { font-family: -apple-system, sans-serif; background: #000; color: white; margin: 0; padding: 0; user-select: none; overflow-x: hidden; }
+
+/* INICIO v26 MOBILE */
+.v-home { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+.logo-v26 { font-size: 2.5rem; font-weight: 900; color: var(--gold); margin-bottom: 30px; text-align: center; }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 400px; }
+.menu-btn {
+background: var(--card); border-radius: 20px; padding: 30px 10px; font-size: 1.1rem; font-weight: 800;
+display: flex; flex-direction: column; align-items: center; gap: 12px; border: 2px solid transparent; border-top-width: 5px;
+}
+.btn-jug { border-top-color: var(--blue); } .btn-dea { border-top-color: var(--purple); }
+.btn-gas { border-top-color: var(--red); } .btn-rep { border-top-color: var(--gold); }
+.icon-circle { width: 25px; height: 25px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+
+/* VISTAS */
+.view { display: none; padding: 15px; padding-bottom: 220px; }
+.view.active { display: block; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.btn-back { background: #2c2c2e; border: 1px solid var(--gold); color: var(--gold); padding: 8px 18px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; }
+
+/* CARDS */
+.card-vip { background: var(--card); border-radius: 25px; padding: 18px; margin-bottom: 12px; border: 1px solid #333; }
+.name-in { background: transparent; border: none; border-bottom: 2px solid #444; color: white; font-size: 1.4rem; font-weight: 800; width: 45%; outline: none; }
+.val-box { background: #000; padding: 10px 12px; border-radius: 12px; font-size: 1.4rem; font-weight: 900; border: 1px solid #222; min-width: 55px; text-align: center; }
+.btn-action { border: none; padding: 18px; border-radius: 15px; color: white; font-size: 1.1rem; font-weight: 900; width: 48%; }
+
+.btn-add { background: var(--gold); color: black; width: 65px; height: 65px; border-radius: 50%; font-size: 3rem; border: none; display: flex; align-items: center; justify-content: center; margin: 20px auto; }
+
+/* FOOTER MOBILE */
+.footer-vip { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.98); padding: 15px; border-top: 1px solid #333; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; z-index: 1000; }
+.f-box { background: #1c1c1e; padding: 10px; border-radius: 12px; text-align: center; }
+.f-label { font-size: 0.65rem; color: #777; font-weight: 900; text-transform: uppercase; }
+.f-val { font-size: 1.2rem; font-weight: 900; display: block; margin-top: 3px; }
+
+/* MODAL REPORT MOBILE */
+#modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; padding: 10px; box-sizing: border-box; }
+.modal-body { border: 1px solid #333; border-radius: 30px; height: 100%; display: flex; flex-direction: column; padding: 20px; position: relative; }
+.report-area { flex: 1; overflow-y: auto; font-family: monospace; font-size: 1rem; color: #eee; margin: 15px 0; padding-bottom: 10px; }
+
+.modal-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 15px; }
+.btn-wa { background: var(--green); border: none; color: white; border-radius: 20px; font-size: 1.4rem; font-weight: 900; padding: 20px; }
+.btn-arc { background: #111; border: 1px solid var(--red); color: var(--red); border-radius: 20px; font-weight: 900; font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div id="v-home" class="view active">
+<div class="v-home">
+<h1 class="logo-v26">AUDIT-CHIP</h1>
+<div class="menu-grid">
+<div class="menu-btn btn-jug" onclick="show('v-chips')"><div class="icon-circle" style="background:var(--blue)"></div>JUGADORES</div>
+<div class="menu-btn btn-dea" onclick="show('v-dealers')"><div class="icon-circle" style="background:var(--purple)"></div>DEALERS</div>
+<div class="menu-btn btn-gas" onclick="show('v-gastos')"><div class="icon-circle" style="background:var(--red)"></div>GASTOS</div>
+<div class="menu-btn btn-rep" onclick="genReport()"><div class="icon-circle" style="background:var(--gold)"></div>REPORTE</div>
+</div>
+<button onclick="verHistorial()" style="margin-top:40px; background:none; border:1px solid #444; color:#666; padding:12px 25px; border-radius:15px; font-weight:800; font-size:0.9rem;">ARCHIVOS GUARDADOS</button>
+</div>
+</div>
+
+<div id="v-chips" class="view">
+<header><button class="btn-back" onclick="show('v-home')">← INICIO</button><div style="color:var(--gold); font-size:1.2rem; font-weight:900;">CHIP CONTROL</div><div style="width:60px;"></div></header>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+<div class="f-box"><span class="f-label">STOCK</span><input type="number" id="stock" value="10000" oninput="upd()" style="background:none; border:none; color:var(--gold); font-size:1.4rem; font-weight:900; text-align:center; width:100%;"></div>
+<div class="f-box"><span class="f-label">BANCO $</span><input type="number" id="banco" value="0" oninput="upd()" style="background:none; border:none; color:var(--gold); font-size:1.4rem; font-weight:900; text-align:center; width:100%;"></div>
+</div>
+<div id="list-j"></div>
+<button class="btn-add" onclick="addJugador()">+</button>
+</div>
+
+<div id="v-dealers" class="view">
+<header><button class="btn-back" onclick="show('v-home')">← INICIO</button><div style="color:var(--purple); font-size:1.2rem; font-weight:900;">DEALERS</div><div style="width:60px;"></div></header>
+<div id="list-d"></div>
+</div>
+
+<div id="v-gastos" class="view">
+<header><button class="btn-back" onclick="show('v-home')">← INICIO</button><div style="color:var(--red); font-size:1.2rem; font-weight:900;">GASTOS</div><div style="width:60px;"></div></header>
+<div class="card-vip">
+<input type="text" id="g-desc" placeholder="Concepto..." style="background:#000; border:1px solid #333; color:white; padding:15px; width:100%; border-radius:12px; margin-bottom:10px; box-sizing:border-box;">
+<input type="number" id="g-monto" placeholder="Monto $" style="background:#000; border:1px solid #333; color:var(--red); padding:15px; width:100%; border-radius:12px; margin-bottom:10px; box-sizing:border-box; font-weight:900;">
+<button onclick="addGasto()" style="width:100%; background:var(--red); border:none; color:white; padding:18px; border-radius:15px; font-weight:900;">REGISTRAR</button>
+</div>
+<div id="list-g"></div>
+</div>
+
+<div id="modal">
+<div class="modal-body">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<h2 style="color:var(--gold); margin:0; font-size:1.3rem;">REPORTE</h2>
+<button onclick="document.getElementById('modal').style.display='none'" style="background:var(--red); border:none; color:white; padding:8px 15px; border-radius:10px; font-weight:900;">X</button>
+</div>
+<div id="report-content" class="report-area"></div>
+<div class="modal-actions" id="modal-btns">
+<button class="btn-wa" onclick="share()">WHATSAPP</button>
+<button class="btn-arc" id="btn-arc-logic" onclick="archivar()">ARCHIVAR</button>
+</div>
+</div>
+</div>
+
+<footer id="footer-vip" class="footer-vip" style="display:none;">
+<div class="f-box"><span class="f-label">RACK</span><span id="f-rack" class="f-val" style="color:var(--blue)">0</span></div>
+<div class="f-box"><span class="f-label">EFEC.</span><span id="f-efec" class="f-val" style="color:var(--green)">$0</span></div>
+<div class="f-box"><span class="f-label">UTIL.</span><span id="f-util" class="f-val" style="color:var(--gold)">$0</span></div>
+<button onclick="undo()" style="background:#222; border:none; border-radius:10px; color:white; font-size:1.4rem;">↩</button>
+<button onclick="genReport()" style="grid-column:span 2; background:var(--green); border:none; border-radius:10px; color:white; font-weight:900;">REPORTE</button>
+</footer>
+
+<script>
+// Lógica Versión 30 (idéntica)
+let logs = [], hVtas = [], hCobs = [], gastos = [], pCount = 0;
+let dealers = Array(5).fill().map((_,i) => ({ n: `Dealer Staff ${i+1}`, r: 0, p: 0 }));
+
+function show(id) {
+document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById('footer-vip').style.display = (id === 'v-home') ? 'none' : 'grid';
+save();
+}
+
+function addJugador(nombre = "", v = 0, p = 0) {
+pCount++;
+const id = pCount;
+const html = `
+<div class="card-vip" id="card-j${id}">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+<input type="text" id="nj${id}" value="${nombre || 'VIP '+id}" class="name-in" onfocus="this.select()" onchange="save()">
+<div style="display:flex; gap:8px;">
+<div id="vj_v${id}" class="val-box" style="color:var(--green)">${v}</div>
+<div id="vj_p${id}" class="val-box" style="color:var(--red)">${p}</div>
+<button onclick="resetJ(${id})" style="background:transparent; border:none; color:#444; font-size:1.8rem;">⚖</button>
+</div>
+</div>
+<div style="display:flex; gap:10px;">
+<button class="btn-action" style="background:var(--green)" onclick="regJ(${id},'v')">+ VENTA</button>
+<button class="btn-action" style="background:var(--red)" onclick="regJ(${id},'p')">- PAGO</button>
+</div>
+</div>`;
+document.getElementById('list-j').insertAdjacentHTML('beforeend', html);
+save();
+}
+
+function init() {
+const ld = document.getElementById('list-d');
+dealers.forEach((d, i) => {
+ld.innerHTML += `
+<div class="card-vip">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+<input type="text" id="nd${i}" value="${d.n}" class="name-in" onfocus="this.select()" onchange="save()">
+<div style="display:flex; gap:8px;">
+<div id="vd_r${i}" class="val-box" style="color:var(--purple)">0</div>
+<div id="vd_p${i}" class="val-box" style="color:var(--gold)">0</div>
+</div>
+</div>
+<div style="display:flex; gap:10px;">
+<button class="btn-action" style="background:var(--purple)" onclick="regD(${i},'r')">RENTA</button>
+<button class="btn-action" style="background:var(--gold)" onclick="regD(${i},'p')">PROPINA</button>
+</div>
+</div>`;
+});
+load();
+}
+
+function regJ(id, t) {
+let m = parseFloat(prompt("MONTO:"));
+if(m > 0) {
+let d = document.getElementById(`vj_${t}${id}`), n = document.getElementById(`nj${id}`).value;
+let hora = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+d.innerText = parseFloat(d.innerText) + m;
+if(t==='v') hVtas.push({n, m, h:hora}); else hCobs.push({n, m, h:hora});
+logs.push({tipo:'j'+t, id, m}); upd();
+}
+}
+
+function regD(id, t) {
+let m = parseFloat(prompt("MONTO:"));
+if(m > 0) {
+document.getElementById(`vd_${t}${id}`).innerText = parseFloat(document.getElementById(`vd_${t}${id}`).innerText) + m;
+logs.push({tipo:'d'+t, id, m}); upd();
+}
+}
+
+function addGasto() {
+let d = document.getElementById('g-desc').value, m = parseFloat(document.getElementById('g-monto').value);
+if(d && m > 0) { gastos.push({d, m}); document.getElementById('g-desc').value=''; document.getElementById('g-monto').value=''; renderGastos(); upd(); }
+}
+
+function renderGastos() { document.getElementById('list-g').innerHTML = gastos.map(g => `<div class="card-vip" style="display:flex; justify-content:space-between; padding:15px;"><span>${g.d}</span><span style="color:var(--red); font-weight:900;">-$${g.m}</span></div>`).join(''); }
+
+function upd() {
+let s = parseFloat(document.getElementById('stock').value)||0, b = parseFloat(document.getElementById('banco').value)||0;
+let tv=0, tp=0, tr=0, tpr=0, tg=0;
+for(let i=1; i<=pCount; i++){
+const v = document.getElementById('vj_v'+i), p = document.getElementById('vj_p'+i);
+if(v) { tv += parseFloat(v.innerText); tp += parseFloat(p.innerText); }
+}
+for(let i=0; i<5; i++){ tr += parseFloat(document.getElementById('vd_r'+i).innerText); tpr += parseFloat(document.getElementById('vd_p'+i).innerText); }
+gastos.forEach(g => tg += g.m);
+document.getElementById('f-rack').innerText = (s - tv + tp + tr).toLocaleString();
+document.getElementById('f-efec').innerText = "$" + (b + tv - tp - tpr - tg).toLocaleString();
+document.getElementById('f-util').innerText = "$" + (tv - tp - tpr - tg).toLocaleString();
+save();
+}
+
+function genReport() {
+let now = new Date(), b = document.getElementById('banco').value, tv=0, tp=0, tr=0, tpr=0, tg=0, balJ = "", balD = "", balG = "", hV = "", hC = "";
+let fHeader = now.toLocaleDateString() + " " + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+for(let i=1; i<=pCount; i++) {
+const elV = document.getElementById('vj_v'+i);
+if(elV) {
+let v = parseFloat(elV.innerText), p = parseFloat(document.getElementById('vj_p'+i).innerText);
+if(v>0||p>0) { tv+=v; tp+=p; balJ += `• ${document.getElementById('nj'+i).value}: ${v-p>0?'Pierde':'Gana'} $${Math.abs(v-p)}\n`; }
+}
+}
+for(let i=0; i<5; i++){
+let r = parseFloat(document.getElementById('vd_r'+i).innerText), p = parseFloat(document.getElementById('vd_p'+i).innerText);
+if(r>0) { tr+=r; balD += `• ${document.getElementById('nd'+i).value}: ${r} (F)\n`; }
+if(p>0) { tpr+=p; balG += `• Propina ${document.getElementById('nd'+i).value}: $${p}\n`; }
+}
+gastos.forEach(g => { tg += g.m; balG += `• ${g.d}: $${g.m}\n`; });
+hVtas.forEach(x => hV += `• ${x.h} | ${x.n}: +$${x.m}\n`);
+hCobs.forEach(x => hC += `• ${x.h} | ${x.n}: -$${x.m}\n`);
+
+let res = `*💎 REPORTE LUXURY*\n📅 ${fHeader}\n------------------------------\n`;
+res += `🏦 BANCO INI: $${b}\n💰 VENTAS: $${tv}\n💸 PAGOS: $${tp}\n✨ UTILIDAD: $${tv-tp-tpr-tg}\n------------------------------\n`;
+res += `*👥 BALANCE JUGADORES:*\n${balJ || 'Sin movimientos'}\n------------------------------\n`;
+res += `*💜 RENTAS FICHAS:*\n${balD || 'Sin rentas'}\n------------------------------\n`;
+res += `*🔴 GASTOS Y PROPINAS:*\n${balG || 'Sin gastos'}\n------------------------------\n`;
+res += `*📬 HISTORIAL VENTAS:*\n${hV}\n------------------------------\n`;
+res += `*💸 HISTORIAL COBROS:*\n${hC}`;
+
+document.getElementById('btn-arc-logic').style.display = 'block';
+document.getElementById('report-content').innerText = res;
+document.getElementById('modal').style.display = 'block';
+}
+
+function archivar() {
+if(confirm("¿Archivar turno?")) {
+let h = JSON.parse(localStorage.getItem('audit_hist_v31') || "[]");
+h.unshift({ f: new Date().toLocaleString(), d: document.getElementById('report-content').innerText });
+localStorage.setItem('audit_hist_v31', JSON.stringify(h));
+localStorage.removeItem('audit_state_v31');
+location.reload();
+}
+}
+
+function verHistorial() {
+let h = JSON.parse(localStorage.getItem('audit_hist_v31') || "[]");
+if(h.length === 0) return alert("Vacio.");
+document.getElementById('report-content').innerHTML = h.map((x, i) => `
+<div class="card-vip" style="border-left: 5px solid var(--gold);" onclick="abrirArchivado(${i})">
+<div style="font-weight:900; color:var(--gold);">📅 REPORTE: ${x.f}</div>
+<div style="font-size:0.8rem; color:#666; margin-top:5px;">Toque para enviar</div>
+</div>`).join('');
+document.getElementById('btn-arc-logic').style.display = 'none';
+document.getElementById('modal').style.display = 'block';
+}
+
+function abrirArchivado(idx) {
+let h = JSON.parse(localStorage.getItem('audit_hist_v31'));
+document.getElementById('report-content').innerText = h[idx].d;
+document.getElementById('btn-arc-logic').style.display = 'none';
+}
+
+function save() {
+let d = { s: document.getElementById('stock').value, b: document.getElementById('banco').value, j:[], dl:[], g:gastos, hv:hVtas, hc:hCobs };
+for(let i=1; i<=pCount; i++) {
+const n = document.getElementById('nj'+i);
+if(n) d.j.push({n:n.value, v:document.getElementById('vj_v'+i).innerText, p:document.getElementById('vj_p'+i).innerText});
+}
+for(let i=0; i<5; i++) d.dl.push({n:document.getElementById('nd'+i).value, r:document.getElementById('vd_r'+i).innerText, p:document.getElementById('vd_p'+i).innerText});
+localStorage.setItem('audit_state_v31', JSON.stringify(d));
+}
+
+function load() {
+let d = JSON.parse(localStorage.getItem('audit_state_v31'));
+if(d) {
+document.getElementById('stock').value=d.s; document.getElementById('banco').value=d.b;
+gastos=d.g||[]; hVtas=d.hv||[]; hCobs=d.hc||[];
+d.j.forEach(x => addJugador(x.n, x.v, x.p));
+d.dl.forEach((x,i) => { document.getElementById('nd'+i).value=x.n; document.getElementById('vd_r'+i).innerText=x.r; document.getElementById('vd_p'+i).innerText=x.p; });
+renderGastos(); upd();
+} else { addJugador(); }
+}
+
+function resetJ(id) { if(confirm("¿Reset?")) { document.getElementById('vj_v'+id).innerText=0; document.getElementById('vj_p'+id).innerText=0; upd(); } }
+function share() { window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('report-content').innerText)}`); }
+function undo() { if(logs.length > 0) { let l = logs.pop(); let pre = l.tipo.startsWith('j') ? 'vj_' : 'vd_'; let d = document.getElementById(pre+l.tipo[1]+l.id); d.innerText = parseFloat(d.innerText)-l.m; if(l.tipo==='jv') hVtas.pop(); if(l.tipo==='jp') hCobs.pop(); upd(); } }
+init();
+</script>
+</body>
+</html>
